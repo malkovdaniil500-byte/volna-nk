@@ -4471,9 +4471,9 @@ window.APP = (function () {
     { sel: ".btn-sos", t: "Кнопка SOS", d: "Когда накрывает — сюда. Пять состояний на выбор, к каждому практика на две-три минуты." },
     { sel: ".lesson-card", t: "Урок дня", d: "Один короткий урок и одно задание в день. Четырнадцать дней — первые две недели, когда тяжелее всего." },
     { sel: ".award-strip", t: "Достижения", d: "Ближайшие отметки: сутки, три дня, неделя. Видно, что двигаетесь, даже когда кажется, что нет." },
-    { sel: '.tab[href="#/diary"]', t: "Дневник", d: "Тяга и симптомы по шкале 0–10. Через неделю на графике видно, что становится легче." },
-    { sel: '.tab[href="#/money"]', t: "Деньги", d: "Сколько уходит на никотин и сколько остаётся при отказе." },
-    { sel: '.tab[href="#/sos"]', t: "Помощь", d: "Практики и ваши триггеры с заменами — всегда под рукой." },
+    { sel: '.dock', t: "Навигация", d: "Пять кнопок внизу: сегодня, дневник, SOS, метод и «Ещё» с остальными разделами." },
+    { sel: '.dock [href="#/diary"]', t: "Дневник", d: "Тяга и симптомы по шкале 0–10. Через неделю на графике видно, что становится легче." },
+    { sel: '.dock [href="#/sos"]', t: "Помощь", d: "Практики и ваши триггеры с заменами — всегда под рукой." },
     { final: true, t: "С чего начать", d: "Откройте профиль и поставьте дату отказа. Дальше план сам покажет следующий шаг." }
   ];
   var tourEl = null;
@@ -4504,19 +4504,36 @@ window.APP = (function () {
 
     var target = st.sel ? document.querySelector(st.sel) : null;
     if (target && target.scrollIntoView) {
-      try { target.scrollIntoView({ block: "center", inline: "center" }); } catch (e) {}
+      var tb = target.getBoundingClientRect();
+      var dockGap = document.querySelector(".dock") ? 92 : 24;
+      var tipSpace = Math.min(window.innerHeight * 0.46, 240);
+      var tooHigh = tb.top < 96;
+      var tooLow = tb.bottom > window.innerHeight - (dockGap + tipSpace);
+      if (tooHigh || tooLow) {
+        try { target.scrollIntoView({ block: tooHigh ? "start" : "center", inline: "nearest" }); } catch (e) {}
+      }
     }
     var r = target ? target.getBoundingClientRect() : null;
     var last = S.tour >= TOUR.length;
     var tip = "";
     var hole = "";
     if (r) {
-      var hx = Math.max(8, r.left - 7);
-      var hy = Math.max(70, r.top - 7);
-      var hw = Math.min(r.width + 14, window.innerWidth - hx - 8);
-      var hh = Math.min(r.height + 14, Math.max(48, window.innerHeight - hy - 230));
-      hole = '<div class="tour-hole" style="left:' + hx + "px;top:" + hy +
-        "px;width:" + hw + "px;height:" + hh + "px\"></div>";
+      var vh = window.innerHeight;
+      var vw = window.innerWidth;
+      var tipH = Math.min(vh * 0.46, 240);
+      var pad = 7;
+      var TOPMIN = 66;
+      var avail = Math.max(60, vh - tipH - 18 - TOPMIN);
+      var hw = Math.min(r.width + pad * 2, vw - 16);
+      var hh = Math.min(r.height + pad * 2, avail);
+      var hx = Math.min(Math.max(8, r.left - pad), Math.max(8, vw - 8 - hw));
+      var hy = Math.min(Math.max(TOPMIN, r.top - pad), TOPMIN + avail - hh);
+      if (!isFinite(hx)) hx = 8;
+      if (!isFinite(hy)) hy = TOPMIN;
+      if (!isFinite(hw)) hw = Math.min(vw - 16, 200);
+      if (!isFinite(hh)) hh = 60;
+      hole = '<div class="tour-hole" style="left:' + Math.round(hx) + "px;top:" + Math.round(hy) +
+        "px;width:" + Math.round(hw) + "px;height:" + Math.round(hh) + "px\"></div>";
     }
     tourEl.innerHTML = '<div class="tour-scrim"></div>' + hole +
       '<div class="tour-tip">' +
