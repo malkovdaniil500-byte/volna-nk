@@ -1803,6 +1803,42 @@ html[data-font="mono"] .hero-num, html[data-font="mono"] .num { font-family: var
   color: var(--acc-2); border-color: var(--acc-2); background: rgba(145,221,181,.1);
 }
 
+/* ============================================================
+   ОВЕРЛЕЙ ДЫХАНИЯ (таймер 3 минуты)
+   ============================================================ */
+.breath {
+  position: fixed; inset: 0; z-index: 400; display: none;
+  align-items: center; justify-content: center;
+  background: rgba(2, 10, 8, .82);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  padding: 20px;
+}
+.breath.open { display: flex; }
+.breath-in { text-align: center; max-width: 320px; width: 100%; }
+.breath-ring {
+  width: min(240px, 62vw); height: min(240px, 62vw); margin: 0 auto 24px;
+  border-radius: 50%;
+  border: 2px solid var(--acc-2, #91DDB5);
+  background: radial-gradient(circle, rgba(41,168,122,.22), transparent 70%);
+  box-shadow: 0 0 60px -10px rgba(41,168,122,.7), inset 0 0 40px -18px rgba(145,221,181,.8);
+  animation: breathPulse 7s ease-in-out infinite;
+}
+@keyframes breathPulse {
+  0%, 100% { transform: scale(.82); opacity: .75; }
+  50% { transform: scale(1); opacity: 1; }
+}
+.breath-num {
+  font-size: calc(42px * var(--fs, 1)); font-weight: 300; letter-spacing: .04em;
+  color: var(--text); font-variant-numeric: tabular-nums; margin-bottom: 10px;
+}
+.breath-t {
+  margin: 0 0 20px; font-size: calc(14px * var(--fs, 1)); line-height: 1.5; color: var(--dim);
+}
+.breath .btn { margin: 0 auto; }
+@media (prefers-reduced-motion: reduce) {
+  .breath-ring { animation: none; }
+}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23061018'/%3E%3Cpath d='M12 38c6 0 7-14 12-14s6 20 12 20 6-13 12-13' fill='none' stroke='%2329A87A' stroke-width='4.4' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
@@ -1898,23 +1934,6 @@ html[data-font="mono"] .hero-num, html[data-font="mono"] .num { font-family: var
       <a class="sheet-i" href="#/profile"><b>Профиль</b><span>Настройки и данные</span></a>
     </div>
     <p class="sheet-note">Данные живут только на этом устройстве.</p>
-  </div>
-</div>
-
-<div class="tour" id="tourRoot" aria-hidden="true">
-  <div class="tour-scrim"></div>
-  <div class="tour-hole" id="tourHole"></div>
-  <div class="tour-tip" id="tourTip" role="dialog" aria-modal="true">
-    <div class="tour-k" id="tourK">Раздел</div>
-    <h3 id="tourT">Заголовок</h3>
-    <p id="tourD">Описание</p>
-    <div class="tour-actions">
-      <div class="tour-dots" id="tourDots"></div>
-      <div class="row" style="gap:8px">
-        <button class="tour-skip" type="button" data-tour-skip>Пропустить</button>
-        <button class="tour-next" type="button" data-tour-next>Дальше</button>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -4082,16 +4101,47 @@ window.APP = (function () {
 
   var timerId = null;
   function startTimer() {
-    var el = document.getElementById("timerVal");
-    if (!el) return;
     clearInterval(timerId);
+    var inline = document.getElementById("timerVal");
+    var box = document.getElementById("breathOverlay");
+    var el;
+    if (inline) {
+      el = inline;
+    } else {
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "breathOverlay";
+        box.className = "breath";
+        box.innerHTML = '<div class="breath-in">' +
+          '<div class="breath-ring"></div>' +
+          '<div class="breath-num" id="breathNum">03:00</div>' +
+          '<p class="breath-t">Дышите медленно. Волна проходит за 2–3 минуты.</p>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-breath-close>Закрыть</button>' +
+          '</div>';
+        document.body.appendChild(box);
+        box.addEventListener("click", function (e) {
+          if (e.target === box || (e.target.closest && e.target.closest("[data-breath-close]"))) {
+            clearInterval(timerId);
+            box.remove();
+          }
+        });
+      }
+      box.classList.add("open");
+      el = document.getElementById("breathNum");
+    }
     var left = 180;
-    el.textContent = "03:00";
+    if (el) el.textContent = "03:00";
     timerId = setInterval(function () {
       left--;
-      var m = Math.floor(left / 60), s = left % 60;
-      el.textContent = "0" + m + ":" + (s < 10 ? "0" : "") + s;
-      if (left <= 0) { clearInterval(timerId); el.textContent = "готово"; toast("Волна прошла"); }
+      var m = Math.floor(left / 60), sc = left % 60;
+      if (el) el.textContent = "0" + m + ":" + (sc < 10 ? "0" : "") + sc;
+      if (left <= 0) {
+        clearInterval(timerId);
+        if (el) el.textContent = "готово";
+        toast("Волна прошла");
+        var b2 = document.getElementById("breathOverlay");
+        if (b2) setTimeout(function () { b2.remove(); }, 1500);
+      }
     }, 1000);
   }
 
