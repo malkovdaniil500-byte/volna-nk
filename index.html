@@ -4578,8 +4578,14 @@ window.APP = (function () {
   R.verdict = function () {
     if (!S.survey) return R.survey();
     var v = S.survey;
-    var sc = v.score, lv = svLevelFromScore(sc);
-    var years = v.stageU === "m" ? v.stageV / 12 : v.stageV;
+    var sc = +v.score;
+    if (!isFinite(sc) || sc < 0) sc = 0;
+    if (sc > 8) sc = 8;
+    var lv = svLevelFromScore(sc);
+    var stageV = +v.stageV;
+    if (!isFinite(stageV) || stageV < 0) stageV = 0;
+    var years = v.stageU === "m" ? stageV / 12 : stageV;
+    if (!isFinite(years) || years < 0) years = 0;
     var perDay = +v.perDay || 0;
     var yearSmokes = Math.round(perDay * 365);
     var money = Math.round(yearSmokes / 20 * 220);
