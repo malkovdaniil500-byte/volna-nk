@@ -771,25 +771,7 @@ body { overscroll-behavior-y: none; }
 .rm-step.done .rm-link { color: var(--dim-2); }
 
 /* ---------- обзор при первом запуске ---------- */
-body.tour-on { overflow: hidden; }
-.tour-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.72); z-index: 59; }
-.tour-hole {
-  position: fixed; z-index: 60; border-radius: 14px; pointer-events: none;
-  border: 1px solid rgba(255,255,255,.28);
-  box-shadow: 0 0 0 100vmax rgba(0,0,0,.72), 0 0 0 3px rgba(124,196,127,.35);
-  transition: left .18s ease, top .18s ease, width .18s ease, height .18s ease;
-}
-.tour-tip {
-  position: fixed; z-index: 61; background: var(--panel); border: 1px solid var(--line-2);
-  border-radius: var(--r); padding: 14px 16px; box-shadow: var(--elev);
-}
-.tour-tip b { display: block; font-size: calc(16px * var(--fs, 1)); font-weight: 600; margin-bottom: 4px; }
-.tour-tip p { margin: 0 0 12px; font-size: calc(13.5px * var(--fs, 1)); line-height: 1.5; color: var(--dim); }
-.tour-k { font-size: calc(11.5px * var(--fs, 1)); letter-spacing: .04em; color: var(--dim-2); margin-bottom: 4px; }
-.tour-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 @media (max-width: 420px) {
-  .tour-tip { padding: 12px 14px; }
-  .tour-actions .btn { flex: 1 1 auto; }
 }
 
 /* остаток и дневная норма */
@@ -1558,35 +1540,6 @@ html.changing-fs *, html.changing-fs *::before, html.changing-fs *::after {
 /* ============================================================
    Тур по разделам
    ============================================================ */
-.tour { position: fixed; inset: 0; z-index: 100; display: none; }
-.tour.open { display: block; }
-.tour-scrim {
-  position: absolute; inset: 0; background: rgba(2, 10, 8, .72);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-}
-.tour-hole {
-  position: absolute; border-radius: 20px; pointer-events: none;
-  box-shadow: 0 0 0 9999px rgba(2,10,8,.72), 0 0 0 2px var(--acc-2), 0 0 40px 4px rgba(41,168,122,.45);
-  transition: all .32s cubic-bezier(.2,.7,.2,1);
-}
-.tour-tip {
-  position: absolute; width: min(340px, calc(100vw - 28px));
-  padding: 16px 18px 14px; border-radius: 18px;
-  background: var(--panel-solid); border: 1px solid var(--line-2);
-  box-shadow: 0 24px 60px -24px rgba(0,0,0,.9);
-  transition: all .32s cubic-bezier(.2,.7,.2,1);
-}
-.tour-k { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--acc-2); }
-.tour-tip h3 { font-size: 18px; margin: 4px 0 6px; }
-.tour-tip p { margin: 0; font-size: 13.5px; color: var(--dim); line-height: 1.5; }
-.tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
-.tour-skip { border: 0; background: none; color: var(--dim-2); font-size: 13px; cursor: pointer; padding: 6px 2px; }
-.tour-skip:hover { color: var(--text); }
-.tour-next { min-height: 38px; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer;
-  background: linear-gradient(135deg, var(--acc-2), var(--acc)); color: #04140E; font-weight: 700; font-size: 13.5px; }
-.tour-dots { display: flex; gap: 5px; }
-.tour-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); display: block; }
-.tour-dots i.on { background: var(--acc-2); width: 16px; border-radius: 3px; transition: width .25s; }
 
 /* ============================================================
    ЗАПЛАТКИ: логотип, тур, всплывающие панели
@@ -1620,25 +1573,8 @@ html[data-theme="light"] .brand-svg { filter: drop-shadow(0 0 6px rgba(41,168,12
 .sheet { z-index: 140; }
 
 /* 5. Тур: карточка всегда внизу, дырка не залезает под шапку */
-.tour { z-index: 200; }
-.tour-tip {
-  position: fixed !important;
-  left: 12px !important; right: 12px !important; width: auto !important;
-  top: auto !important; bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important;
-  transform: none !important;
-  max-height: 46vh; overflow: auto;
-  padding: 16px 18px 14px;
-  border-radius: 20px;
-  z-index: 210;
-}
 @media (min-width: 640px) {
-  .tour-tip { left: 50% !important; right: auto !important; width: min(420px, calc(100vw - 32px)) !important;
-              transform: translateX(-50%) !important; bottom: 20px !important; }
 }
-.tour-hole { position: fixed !important; z-index: 205; }
-.tour-actions { margin-top: 12px; }
-.tour-skip { min-height: 38px; }
-.tour-next { min-height: 38px; }
 
 /* 6. Плашки-карточки не должны оставаться прозрачными нигде */
 #app .card, #app .hero, #app .stat, #app .karr-myth, #app .lesson-row { opacity: 1; transform: none; transition: none; }
@@ -1646,26 +1582,6 @@ html[data-theme="light"] .brand-svg { filter: drop-shadow(0 0 6px rgba(41,168,12
 /* ============================================================
    ТУР 2.0: подсветка вместо затемнения. Никакой мутной плёнки.
    ============================================================ */
-.tour-scrim {
-  position: fixed !important; inset: 0 !important;
-  height: 100vh !important; width: 100vw !important;
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  z-index: 199 !important;
-  cursor: default;
-}
-.tour-hole {
-  position: fixed !important;
-  z-index: 205 !important;
-  border-radius: 18px !important;
-  border: 2px solid var(--acc-2) !important;
-  background: transparent !important;
-  box-shadow: 0 0 0 9999px rgba(2, 10, 8, .62), 0 0 34px 2px rgba(41,168,122,.45) !important;
-  pointer-events: none !important;
-  transition: all .32s cubic-bezier(.2,.7,.2,1);
-}
-.tour-tip { z-index: 210 !important; }
 
 /* ============================================================
    ШАПКА: скруглённая плавающая панель, без острых углов
@@ -1698,66 +1614,53 @@ html[data-theme="light"] .top { background: color-mix(in srgb, #EEF2EC 90%, tran
 #app { padding-top: 6px; }
 
 /* ============================================================
-   ТУР 3.0: стабильная подсветка, без плавания
+   ТУР 4.0: обводка строго по цели, подсказка выбирает сторону
    ============================================================ */
 body.tour-on { overflow: hidden !important; }
-.tour { position: fixed; inset: 0; z-index: 300; }
-.tour-scrim {
-  position: fixed; inset: 0; background: transparent; pointer-events: none;
-  z-index: 300;
-}
+.tour { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+.tour-scrim { display: none !important; }
+.tour-tail { display: none !important; }
+
 .tour-hole {
-  position: fixed; z-index: 302;
-  border-radius: 18px;
-  border: 2px solid var(--acc-2, #91DDB5);
-  background: transparent;
-  box-shadow: 0 0 0 9999px rgba(2, 10, 8, .66),
-              0 0 0 6px rgba(145, 221, 181, .12),
-              0 0 28px 2px rgba(41, 168, 122, .4);
-  pointer-events: none;
-  transition: left .26s ease, top .26s ease, width .26s ease, height .26s ease;
+  position: fixed !important;
+  z-index: 302 !important;
+  display: block;
+  border-radius: 16px !important;
+  border: 2px solid var(--acc-2, #91DDB5) !important;
+  background: transparent !important;
+  box-shadow:
+    0 0 0 9999px rgba(2, 10, 8, .72),
+    0 0 0 5px rgba(145, 221, 181, .14),
+    0 0 32px 2px rgba(41, 168, 122, .38) !important;
+  pointer-events: none !important;
+  transition: left .28s cubic-bezier(.2,.7,.2,1), top .28s cubic-bezier(.2,.7,.2,1),
+              width .28s cubic-bezier(.2,.7,.2,1), height .28s cubic-bezier(.2,.7,.2,1) !important;
 }
-.tour-tail {
-  position: fixed; z-index: 301; border-radius: 18px;
-  box-shadow: 0 0 0 9999px rgba(2, 10, 8, .66);
-  pointer-events: none;
-  transition: left .26s ease, top .26s ease, width .26s ease, height .26s ease;
-}
+
 .tour-tip {
-  position: fixed;
-  left: 12px; right: 12px; width: auto;
-  bottom: max(14px, env(safe-area-inset-bottom, 0px));
-  z-index: 310;
+  position: fixed !important;
+  z-index: 310 !important;
+  width: auto;
+  max-width: min(440px, calc(100vw - 24px));
+  max-height: 46vh;
+  overflow-y: auto;
   padding: 16px 18px 14px;
   border-radius: 20px;
-  max-height: 46vh; overflow: auto;
-  background: var(--panel-solid, #0B1A23);
-  border: 1px solid var(--line-2);
-  box-shadow: 0 24px 60px -24px rgba(0,0,0,.9);
+  background: var(--panel-solid, #0B1A23) !important;
+  border: 1px solid var(--line-2) !important;
+  box-shadow: 0 24px 60px -24px rgba(0,0,0,.92) !important;
+  pointer-events: auto;
+  transform: none !important;
 }
-@media (min-width: 680px) {
-  .tour-tip {
-    left: 50%; right: auto; transform: translateX(-50%);
-    width: min(440px, calc(100vw - 32px));
-    bottom: 20px;
-  }
-}
+
 .tour-k {
   font-size: calc(11.5px * var(--fs, 1)); letter-spacing: .1em; text-transform: uppercase;
   color: var(--acc-2, #91DDB5); margin-bottom: 6px;
 }
 .tour-k b { font-weight: 700; }
-.tour-tip h3 {
-  margin: 0 0 6px; font-size: calc(18px * var(--fs, 1)); line-height: 1.28; font-weight: 650;
-  color: var(--text);
-}
-.tour-tip p {
-  margin: 0; font-size: calc(14px * var(--fs, 1)); line-height: 1.52; color: var(--dim);
-}
-.tour-actions {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; margin-top: 14px; flex-wrap: wrap;
-}
+.tour-tip h3 { margin: 0 0 6px; font-size: calc(18px * var(--fs, 1)); line-height: 1.28; font-weight: 650; color: var(--text); }
+.tour-tip p { margin: 0; font-size: calc(14px * var(--fs, 1)); line-height: 1.52; color: var(--dim); }
+.tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 .tour-skip {
   border: 1px solid var(--line-2); background: transparent; color: var(--dim);
   font-size: calc(13.5px * var(--fs, 1)); padding: 9px 16px; border-radius: 999px;
@@ -4655,35 +4558,59 @@ window.APP = (function () {
   function tourPlace(target) {
     var el = document.getElementById("tourHoleBox");
     var tail = document.getElementById("tourTail");
+    var tip = tourEl ? tourEl.querySelector(".tour-tip") : null;
     if (!el) return;
-    var vh = window.innerHeight;
-    var vw = window.innerWidth;
-    var tipH = Math.min(vh * 0.46, 250);
-    var TOP = 72;
+    var vh = window.innerHeight, vw = window.innerWidth;
+    var TOP = 64;
+    var GAP = 12;
+
     if (!target) {
+      el.style.display = "none";
+      if (tail) tail.style.display = "none";
+      if (tip) { tip.style.top = "auto"; tip.style.bottom = "24px"; }
+      return;
+    }
+
+    var r0 = target.getBoundingClientRect();
+    if (r0.width < 2 || r0.height < 2) {
       el.style.display = "none";
       if (tail) tail.style.display = "none";
       return;
     }
-    var r = target.getBoundingClientRect();
-    var pad = 8;
-    var w = Math.min(r.width + pad * 2, vw - 16);
-    var h = Math.min(r.height + pad * 2, vh - tipH - 26 - TOP);
-    if (h < 44) h = 44;
-    var x = Math.min(Math.max(8, r.left - pad), Math.max(8, vw - 8 - w));
-    var y = Math.min(Math.max(TOP, r.top - pad), Math.max(TOP, vh - tipH - 26 - h));
+
+    var pad = 7;
+    var w = Math.min(r0.width + pad * 2, vw - 16);
+    var h = r0.height + pad * 2;
+    var x = Math.min(Math.max(8, r0.left - pad), Math.max(8, vw - 8 - w));
+    var y = Math.min(Math.max(TOP, r0.top - pad), Math.max(TOP, vh - 8 - h));
+
     el.style.display = "block";
     el.style.left = Math.round(x) + "px";
     el.style.top = Math.round(y) + "px";
     el.style.width = Math.round(w) + "px";
     el.style.height = Math.round(h) + "px";
-    if (tail) {
-      tail.style.display = "block";
-      tail.style.left = Math.round(Math.min(Math.max(x, r.left - pad), vw - 60)) + "px";
-      tail.style.top = Math.round(Math.min(Math.max(y, r.top - pad), vh - tipH - 60)) + "px";
-      tail.style.width = Math.round(Math.min(56, w)) + "px";
-      tail.style.height = Math.round(Math.min(56, h)) + "px";
+    if (tail) tail.style.display = "none";
+
+    if (!tip) return;
+
+    var tipH = tip.offsetHeight || 200;
+    var tipW = tip.offsetWidth || Math.min(420, vw - 24);
+    var spaceBelow = vh - (y + h) - GAP - 10;
+    var spaceAbove = y - TOP - GAP;
+    var placeBelow = spaceBelow >= tipH || spaceBelow >= spaceAbove;
+
+    tip.style.bottom = "auto";
+    tip.style.top = "auto";
+    if (placeBelow) {
+      tip.style.top = Math.round(Math.min(y + h + GAP, vh - tipH - 8)) + "px";
+    } else {
+      tip.style.top = Math.round(Math.max(TOP, y - tipH - GAP)) + "px";
     }
+    tip.style.left = Math.round(Math.max(12, Math.min(x + w / 2 - tipW / 2, vw - tipW - 12))) + "px";
+    tip.style.right = "auto";
+    tip.style.transform = "none";
+    tip.style.width = Math.round(tipW) + "px";
+    tip.dataset.side = placeBelow ? "below" : "above";
   }
 
   function tourScrollTo(target) {
@@ -4750,6 +4677,14 @@ window.APP = (function () {
       window.__tourRaf = requestAnimationFrame(function () {
         tourPlace(target ? document.querySelector(st.sel) : null);
       });
+    });
+    if (window.__tourTimers) { window.__tourTimers.forEach(clearTimeout); }
+    window.__tourTimers = [80, 200, 380, 560].map(function (d) {
+      return setTimeout(function () {
+        if (S.tour && TOUR[S.tour - 1] && TOUR[S.tour - 1].sel) {
+          tourPlace(document.querySelector(TOUR[S.tour - 1].sel));
+        }
+      }, d);
     });
   }
 
