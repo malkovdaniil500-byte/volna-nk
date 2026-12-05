@@ -5175,83 +5175,9 @@ document.addEventListener("DOMContentLoaded", function () { window.APP.init(); }
   }
 
   /* ---------- тур по разделам ---------- */
-  var TOUR = [
-    { sel: "#app .hero", k: "Главное", t: "Счётчик и тяга", d: "Здесь видно, сколько вы уже без никотина, и кнопка SOS, если накрывает прямо сейчас." },
-    { sel: ".dock", k: "Навигация", t: "Пять кнопок внизу", d: "Сегодня, дневник, SOS, метод. Остальные разделы — в «Ещё»." },
-    { sel: '#app a[href="#/diary"], #app .card-h', k: "Дневник", t: "Отмечайте состояние", d: "Тяга и симптомы по шкале. Через неделю видно, что волна слабеет." },
-    { sel: '#app .card', k: "Метод", t: "Разбор по Карру", d: "Мифы, правила и тренажёр мыслей — отвечает на «а может одну?»" },
-    { sel: ".top", k: "Настройки", t: "Размер текста и тема", d: "Кнопка «Аа» делает текст крупнее, солнышко переключает светлую тему." }
-  ];
 
-  function initTour() {
-    var root = document.getElementById("tourRoot");
-    if (!root) return;
-    var KEY = "ms_nic_tour_done";
-    try { if (localStorage.getItem(KEY) === "1") return; } catch (e) { return; }
-    if (window.APP && window.APP.S && !window.APP.S.onboarded) return;
 
-    var hole = document.getElementById("tourHole");
-    var tip = document.getElementById("tourTip");
-    var kEl = document.getElementById("tourK");
-    var tEl = document.getElementById("tourT");
-    var dEl = document.getElementById("tourD");
-    var dotsEl = document.getElementById("tourDots");
-    var nextBtn = root.querySelector("[data-tour-next]");
-    var skipBtn = root.querySelector("[data-tour-skip]");
-    var step = 0;
-
-    dotsEl.innerHTML = TOUR.map(function (_, i) { return "<i" + (i === 0 ? ' class="on"' : "") + "></i>"; }).join("");
-
-    function finish() {
-      try { localStorage.setItem(KEY, "1"); } catch (e) {}
-      root.classList.remove("open");
-      root.setAttribute("aria-hidden", "true");
-    }
-
-    function show(i) {
-      step = i;
-      var t = TOUR[i];
-      var el = document.querySelector(t.sel);
-      kEl.textContent = t.k;
-      tEl.textContent = t.t;
-      dEl.textContent = t.d;
-      root.querySelectorAll(".tour-dots i").forEach(function (d, j) { d.classList.toggle("on", j === i); });
-      if (el) {
-        var r = el.getBoundingClientRect();
-        var pad = 8;
-        hole.style.left = (r.left - pad) + "px";
-        hole.style.top = (r.top - pad) + "px";
-        hole.style.width = (r.width + pad * 2) + "px";
-        hole.style.height = (r.height + pad * 2) + "px";
-        hole.style.display = "block";
-        var below = r.bottom + 16;
-        var tipH = 170;
-        var top = below + tipH > innerHeight ? Math.max(12, r.top - tipH - 16) : below;
-        tip.style.left = Math.max(12, Math.min(r.left, innerWidth - 352)) + "px";
-        tip.style.top = top + "px";
-      } else {
-        hole.style.display = "none";
-        tip.style.left = "calc(50% - 170px)";
-        tip.style.top = "30%";
-      }
-      nextBtn.textContent = i === TOUR.length - 1 ? "Понятно" : "Дальше";
-    }
-
-    nextBtn.addEventListener("click", function () {
-      if (step >= TOUR.length - 1) finish(); else show(step + 1);
-    });
-    skipBtn.addEventListener("click", finish);
-    window.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") finish();
-      if (e.key === "ArrowRight") nextBtn.click();
-    });
-
-    setTimeout(function () {
-      root.classList.add("open");
-      root.setAttribute("aria-hidden", "false");
-      show(0);
-    }, 900);
-  }
+  /* ТУР удалён: единый тур живёт в app.js */
 
   /* ---------- вход ---------- */
   function init() {
