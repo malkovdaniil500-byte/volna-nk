@@ -1617,7 +1617,7 @@ html[data-theme="light"] .top { background: color-mix(in srgb, #EEF2EC 90%, tran
    ТУР 4.0: обводка строго по цели, подсказка выбирает сторону
    ============================================================ */
 body.tour-on { overflow: hidden !important; }
-.tour { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+.tour { position: fixed !important; inset: 0 !important; top: 0; left: 0; width: 100%; height: 100%; z-index: 300 !important; pointer-events: none; }
 .tour-scrim { display: none !important; }
 .tour-tail { display: none !important; }
 
@@ -4555,6 +4555,23 @@ window.APP = (function () {
 
   var tourRaf = 0;
 
+  /* Ставит подсказку вниз окна и возвращает её верхнюю границу (px). */
+  function placeTip(vw, vh) {
+    var tip = tourEl ? tourEl.querySelector(".tour-tip") : null;
+    if (!tip) return vh - 16 - 200;
+    var tipW = Math.min(440, vw - 24);
+    tip.style.right = "auto";
+    tip.style.transform = "none";
+    tip.style.width = Math.round(tipW) + "px";
+    tip.style.left = Math.round((vw - tipW) / 2) + "px";
+    tip.style.bottom = "auto";
+    var tipH = tip.offsetHeight || 200;
+    var top = Math.round(vh - 16 - tipH);
+    tip.style.top = top + "px";
+    tip.dataset.side = "bottom";
+    return top;
+  }
+
   function tourPlace(target) {
     var el = document.getElementById("tourHoleBox");
     var tail = document.getElementById("tourTail");
@@ -4562,19 +4579,19 @@ window.APP = (function () {
     if (!el) return;
     var vh = window.innerHeight, vw = window.innerWidth;
     var TOP = 64;
-    var GAP = 12;
+
+    if (tail) tail.style.display = "none";
 
     if (!target) {
       el.style.display = "none";
-      if (tail) tail.style.display = "none";
-      if (tip) { tip.style.top = "auto"; tip.style.bottom = "24px"; }
+      placeTip(vw, vh);
       return;
     }
 
     var r0 = target.getBoundingClientRect();
     if (r0.width < 2 || r0.height < 2) {
       el.style.display = "none";
-      if (tail) tail.style.display = "none";
+      placeTip(vw, vh);
       return;
     }
 
@@ -4589,28 +4606,18 @@ window.APP = (function () {
     el.style.top = Math.round(y) + "px";
     el.style.width = Math.round(w) + "px";
     el.style.height = Math.round(h) + "px";
-    if (tail) tail.style.display = "none";
 
     if (!tip) return;
 
-    var tipH = tip.offsetHeight || 200;
-    var tipW = tip.offsetWidth || Math.min(420, vw - 24);
-    var spaceBelow = vh - (y + h) - GAP - 10;
-    var spaceAbove = y - TOP - GAP;
-    var placeBelow = spaceBelow >= tipH || spaceBelow >= spaceAbove;
-
-    tip.style.bottom = "auto";
-    tip.style.top = "auto";
-    if (placeBelow) {
-      tip.style.top = Math.round(Math.min(y + h + GAP, vh - tipH - 8)) + "px";
-    } else {
-      tip.style.top = Math.round(Math.max(TOP, y - tipH - GAP)) + "px";
+    /* Подсказка всегда внизу экрана — одно и то же место на всех шагах. */
+    var tipTop = placeTip(vw, vh);
+    if (y + h > tipTop - 8) {
+      var shift = (y + h) - (tipTop - 8);
+      var ny = Math.max(TOP, y - shift);
+      el.style.top = Math.round(ny) + "px";
+      y = ny;
     }
-    tip.style.left = Math.round(Math.max(12, Math.min(x + w / 2 - tipW / 2, vw - tipW - 12))) + "px";
-    tip.style.right = "auto";
-    tip.style.transform = "none";
-    tip.style.width = Math.round(tipW) + "px";
-    tip.dataset.side = placeBelow ? "below" : "above";
+    tip.dataset.side = "bottom";
   }
 
   function tourScrollTo(target) {
